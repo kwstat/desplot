@@ -97,8 +97,9 @@ ggdesplot(
 
 - num:
 
-  Bare name (no quotes) of the column of the data to use as a factor for
-  number-coding the text in each cell.
+  Column of the data to use, given as a bare name, a string, or an
+  expression evaluated in the data (e.g. `as.factor(rep)`), as a factor
+  for number-coding the text in each cell.
 
 - num.string:
 
@@ -107,7 +108,8 @@ ggdesplot(
 
 - col:
 
-  Bare name (no quotes) of the column of the data to use for
+  Column of the data to use, given as a bare name, a string, or an
+  expression evaluated in the data (e.g. `as.factor(rep)`), for
   color-coding the text shown in each cell.
 
 - col.string:
@@ -117,8 +119,9 @@ ggdesplot(
 
 - text:
 
-  Bare name (no quotes) of the column of the data to use for the actual
-  text shown in each cell.
+  Column of the data to use, given as a bare name, a string, or an
+  expression evaluated in the data (e.g. `as.factor(rep)`), for the
+  actual text shown in each cell.
 
 - text.string:
 
@@ -127,8 +130,9 @@ ggdesplot(
 
 - out1:
 
-  Bare name (no quotes) of the column of the data to use for first-level
-  outlining around blocks of cells.
+  Column of the data to use, given as a bare name, a string, or an
+  expression evaluated in the data (e.g. `as.factor(rep)`), for
+  first-level outlining around blocks of cells.
 
 - out1.string:
 
@@ -137,7 +141,8 @@ ggdesplot(
 
 - out2:
 
-  Bare name (no quotes) of the column of the data to use for
+  Column of the data to use, given as a bare name, a string, or an
+  expression evaluated in the data (e.g. `as.factor(rep)`), for
   second-level outlining around blocks of cells.
 
 - out2.string:
@@ -147,11 +152,12 @@ ggdesplot(
 
 - dq:
 
-  Bare name (no quotes) of the column of the data to use for indicating
-  bad data quality with diagonal lines. This can either be a numeric
-  vector or a factor/text. Cells with 1/"Q"/"Questionable" have one
-  diagonal line. Cells with 2/"B"/"Bad","S","Suppressed" have crossed
-  diagonal lines.
+  Column of the data to use, given as a bare name, a string, or an
+  expression evaluated in the data (e.g. `as.factor(rep)`), for
+  indicating bad data quality with diagonal lines. This can either be a
+  numeric vector or a factor/text. Cells with 1/"Q"/"Questionable" have
+  one diagonal line. Cells with 2/"B"/"Bad","S","Suppressed" have
+  crossed diagonal lines.
 
 - dq.string:
 
@@ -310,7 +316,7 @@ data=yates.oats)")))
 ## References
 
 K. Ryder (1981). Field plans: why the biometrician finds them useful.
-*Experimental Agriculture*, 17, 243–256.
+Experimental Agriculture, 17, 243–256.
 
 ## Author
 
@@ -347,6 +353,11 @@ desplot(yates.oats,
         block ~ col+row,
         col=nitro, text=gen, cex=1, out1=block,
         out2=gen, out2.gpar=list(col = "gray50", lwd = 1, lty = 1))
+
+# Arguments like 'col' and 'text' accept expressions evaluated in the data.
+# Here the numeric nitrogen rate is converted to a factor for coloring.
+desplot(yates.oats, yield ~ col+row,
+        col=as.factor(nitro), text=gen, cex=1, out1=block)
 
 # Overloaded 'ticks' (a break at every integer) and the 'panel.border' switch
 desplot(yates.oats, yield ~ col+row, ticks="all", panel.border=FALSE)
