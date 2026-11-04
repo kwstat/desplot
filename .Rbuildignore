@@ -42,3 +42,4 @@
 ^pkgdown$
 ^CRAN-RELEASE$
 ^LICENSE\.md$
+^\.gitattributes$
