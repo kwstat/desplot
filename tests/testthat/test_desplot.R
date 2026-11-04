@@ -135,8 +135,8 @@ test_that("text,xlab,ylab", {
 
 test_that("tick,flip", {
   expect_silent({
-    desplot(oats35, yield~col+row, tick=TRUE)
-    desplot(oats35, yield~col+row, tick=TRUE, flip=TRUE)  
+    desplot(oats35, yield~col+row, ticks=TRUE)
+    desplot(oats35, yield~col+row, ticks=TRUE, flip=TRUE)
   })
 })
 
@@ -214,9 +214,9 @@ desplot(oats35, yield~col+row, col.regions=RedYellowBlue(7))
 # extreme values barely visible on ribbon
 desplot(oats35, yield~col+row, at=eightnum(oats35$yield), midpoint=NULL)
 
-# fails
-#desplot(oats35, yield~col+row, col.regions=RedYellowBlue(7),
-#        at=eightnum(oats35$yield))
+# expression for at argument
+desplot(oats35, yield~col+row, col.regions=RedYellowBlue(7),
+        at=eightnum(oats35$yield))
 
 # Midpoint options
 # mean=103.97
@@ -259,7 +259,7 @@ desplot(oats35, block~col+row|block, col="nitro", text="gen", cex=1)
 
 dmet <- agridat::besag.met
 
-desplot(dmet, yield~col*row|county, out1=rep, out2=block, tick=TRUE)
+desplot(dmet, yield~col*row|county, out1=rep, out2=block, ticks=TRUE)
 
 # Create new data in which C1 has one row, C2 two rows
 # C4 has one column, C5 two columns
@@ -269,24 +269,24 @@ dmet2 <- subset(dmet2, !(county=="C2" & row<17))
 dmet2 <- subset(dmet2, !(county=="C4" & col<11))
 dmet2 <- subset(dmet2, !(county=="C5" & col<10))
 
-desplot(dmet2, yield~col*row|county, tick=TRUE)
-desplot(dmet2, yield~col*row|county, out1=rep, out2=block, tick=TRUE)
+desplot(dmet2, yield~col*row|county, ticks=TRUE)
+desplot(dmet2, yield~col*row|county, out1=rep, out2=block, ticks=TRUE)
 
 # Another midpoint example with strong difference between midpoint styles.
 if(FALSE){
   library(agridat)
   # The high outlier makes most of the field look red
   desplot(wiedemann.safflower.uniformity, yield~col*row,
-          flip=TRUE, tick=TRUE, aspect =99/165, # true aspect
+          flip=TRUE, ticks=TRUE, aspect =99/165, # true aspect
           main="wiedemann.safflower.uniformity - midpoint='midrange'",
           midpoint=NULL) # same as "midrange"
   # Using the median balances the blue/red colors better
   desplot(wiedemann.safflower.uniformity, yield~col*row,
-          flip=TRUE, tick=TRUE, aspect =99/165, # true aspect
+          flip=TRUE, ticks=TRUE, aspect =99/165, # true aspect
           main="wiedemann.safflower.uniformity - midpoint='median'",
           midpoint="median")
   desplot(wiedemann.safflower.uniformity, yield~col*row,
-          flip=TRUE, tick=TRUE, aspect =99/165, # true aspect
+          flip=TRUE, ticks=TRUE, aspect =99/165, # true aspect
           main="wiedemann.safflower.uniformity - eightnum",
           at=eightnum(wiedemann.safflower.uniformity$yield))
 
@@ -300,8 +300,9 @@ dat1row <- data.frame(
   col = c(1:6,4,5,6)
 )
 desplot(data = dat1row,
-        tick=TRUE,
-        form = var ~ col + row | block)
+        form = var ~ col + row | block,
+        ticks=TRUE)
+
 
 # ----------------------------------------------------------------------------
 # ----------------------------------------------------------------------------
@@ -333,7 +334,7 @@ test_that("desplot fills in missing x/y ordinates", {
 30L, 31L, 30L, 31L, 31L, 32L, 30L, 32L, 59L, 58L, 59L, 58L, 59L, 
 59L, 58L, 59L, 58L, 58L, 59L, 58L, 58L, 59L, 59L, 59L, 58L, 59L, 
 58L, 58L)), row.names = c(NA, -114L), class = "data.frame")
-  p1 <- desplot(gdd, ge ~ x + y, tick=TRUE)
+  p1 <- desplot(gdd, ge ~ x + y, ticks=TRUE)
 
   # cell (40,40) is not in the data, but should be added to the
   # axis levels by .addLevels
@@ -348,9 +349,18 @@ test_that("ggdesplot", {
   # create a row of missing values in the field to test .addLevels
   oats34[which(oats34$row==16),'yield'] <- NA
   expect_silent({
-    desplot(oats34, yield~col+row, tick=TRUE)
-    desplot(oats34, yield~col+row|block, tick=TRUE)
-    ggdesplot(oats34, yield~col+row, tick=TRUE)
-    ggdesplot(oats34, yield~col+row|block, tick=TRUE)
+    desplot(oats34, yield~col+row, ticks=TRUE)
+    desplot(oats34, yield~col+row|block, ticks=TRUE)
+    ggdesplot(oats34, yield~col+row, ticks=TRUE)
+    ggdesplot(oats34, yield~col+row|block, ticks=TRUE)
   })
 })
+
+dat1row <- data.frame(
+  var = letters[1:9],
+  block = c(1, 1, 1, 2, 2, 2,2,2,2),
+  row = c(rep(1L,6),2,2,2),
+  col = c(1:6,4,5,6)
+)
+desplot(dat1row,
+        var ~ col + row | as.factor(block))

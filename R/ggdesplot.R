@@ -103,60 +103,24 @@ ggdesplot <- function(data,
        ( length(at) !=  length(col.regions)+1 ) )
     stop("Length of 'at' must be 1 more than length of 'col.regions'\n")
   
-  # Assume num.string contains the name of a column in data. 
-  # If num.string is NULL, then get its value by converting 'num' 
-  # from a bare name to a string.  We MUST do this here
-  # so that if we switch from desplot to ggdesplot, we can pass 
-  # arguments as strings.  
-  mc <- as.list(match.call())
-  
-  if(is.null(num.string)){
-    if("num" %in% names(mc)) { # user did supply argument
-      if(!is.character(mc$num) & !is.null(mc$num)) { # it is a bare name
-        num.string <- deparse(substitute(num)) # evaluate to string
-      }
-    }
+  # Resolve num/col/text/out1/out2/dq to column names in 'data'. Each may be
+  # a bare name, a string, or an expression (e.g. as.factor(trt)); computed
+  # columns are added to 'data'. See resolve_col() in desplot.R.
+  args <- list(num = rlang::enquo(num), col = rlang::enquo(col),
+               text = rlang::enquo(text), out1 = rlang::enquo(out1),
+               out2 = rlang::enquo(out2), dq = rlang::enquo(dq))
+  legacy <- list(num = num.string, col = col.string, text = text.string,
+                 out1 = out1.string, out2 = out2.string, dq = dq.string)
+  for (a in names(args)) {
+    # The old *.string arguments still win if supplied
+    if (!is.null(legacy[[a]])) next
+    r <- resolve_col(args[[a]], data, a)
+    data <- r$data
+    legacy[a] <- list(r$name)
   }
-  
-  if(is.null(col.string)){
-    if("col" %in% names(mc)) {
-      if(!is.character(mc$col) & !is.null(mc$col)) {
-        col.string <- deparse(substitute(col))
-      }
-    }
-  }
-  
-  if(is.null(text.string)){
-    if("text" %in% names(mc)) {
-      if(!is.character(mc$text) & !is.null(mc$text)) {
-        text.string <- deparse(substitute(text))
-      }
-    }
-  }
-  
-  if(is.null(out1.string)){
-    if("out1" %in% names(mc)) {
-      if(!is.character(mc$out1) & !is.null(mc$out1)) {
-        out1.string <- deparse(substitute(out1))
-      }
-    }
-  }
-  
-  if(is.null(out2.string)){
-    if("out2" %in% names(mc)) {
-      if(!is.character(mc$out2) & !is.null(mc$out2)) {
-        out2.string <- deparse(substitute(out2))
-      }
-    }
-  }
-  
-  if(is.null(dq.string)){
-    if("dq" %in% names(mc)) {
-      if(!is.character(mc$dq) & !is.null(mc$dq)) {
-        dq.string <- deparse(substitute(dq))
-      }
-    }
-  }
+  num.string  <- legacy$num;  col.string  <- legacy$col
+  text.string <- legacy$text; out1.string <- legacy$out1
+  out2.string <- legacy$out2; dq.string   <- legacy$dq
   
   dn <- names(data)
   checkvars <- function(x, dn){
