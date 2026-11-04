@@ -88,37 +88,43 @@ ggdesplot(
 
 \item{form}{A formula like \code{yield~x*y|location}. Note x,y are numeric.}
 
-\item{num}{Bare name (no quotes) of the column of the data to use 
+\item{num}{Column of the data to use, given as a bare name, a string,
+or an expression evaluated in the data (e.g. \code{as.factor(rep)}),
 as a factor for number-coding the text in each cell.}
 
 \item{num.string}{String name of the column of the data to use 
 as a factor for number-coding the text in each cell.}
 
-\item{col}{Bare name (no quotes) of the column of the data to use
+\item{col}{Column of the data to use, given as a bare name, a string,
+or an expression evaluated in the data (e.g. \code{as.factor(rep)}),
 for color-coding the text shown in each cell.}
 
 \item{col.string}{String name of the column of the data to use
 for color-coding the text shown in each cell.}
 
-\item{text}{Bare name (no quotes) of the column of the data to use 
+\item{text}{Column of the data to use, given as a bare name, a string,
+or an expression evaluated in the data (e.g. \code{as.factor(rep)}),
 for the actual text shown in each cell.}
 
 \item{text.string}{String name of the column of the data to use 
 for the actual text shown in each cell.}
 
-\item{out1}{Bare name (no quotes) of the column of the data to use 
+\item{out1}{Column of the data to use, given as a bare name, a string,
+or an expression evaluated in the data (e.g. \code{as.factor(rep)}),
 for first-level outlining around blocks of cells.}
 
 \item{out1.string}{String name of the column of the data to use 
 for first-level outlining around blocks of cells.}
 
-\item{out2}{Bare name (no quotes) of the column of the data to use 
+\item{out2}{Column of the data to use, given as a bare name, a string,
+or an expression evaluated in the data (e.g. \code{as.factor(rep)}),
 for second-level outlining around blocks of cells.}
 
 \item{out2.string}{String name of the column of the data to use 
 for second-level outlining around blocks of cells.}
 
-\item{dq}{Bare name (no quotes) of the column of the data to use 
+\item{dq}{Column of the data to use, given as a bare name, a string,
+or an expression evaluated in the data (e.g. \code{as.factor(rep)}),
 for indicating bad data quality with diagonal lines.
 This can either be a numeric vector or a factor/text. 
 Cells with 1/"Q"/"Questionable" have one diagonal line.
@@ -265,6 +271,11 @@ desplot(yates.oats,
         col=nitro, text=gen, cex=1, out1=block,
         out2=gen, out2.gpar=list(col = "gray50", lwd = 1, lty = 1))
 
+# Arguments like 'col' and 'text' accept expressions evaluated in the data.
+# Here the numeric nitrogen rate is converted to a factor for coloring.
+desplot(yates.oats, yield ~ col+row,
+        col=as.factor(nitro), text=gen, cex=1, out1=block)
+
 # Overloaded 'ticks' (a break at every integer) and the 'panel.border' switch
 desplot(yates.oats, yield ~ col+row, ticks="all", panel.border=FALSE)
 
@@ -273,7 +284,7 @@ desplot(yates.oats, yield ~ col+row, ticks="all", panel.border=FALSE)
 \references{
 K. Ryder (1981).
 Field plans: why the biometrician finds them useful.
-\emph{Experimental Agriculture}, 17, 243--256.
+Experimental Agriculture, 17, 243--256.
 }
 \author{
 Kevin Wright
