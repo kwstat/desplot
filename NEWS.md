@@ -2,9 +2,9 @@
 
 * The `num`, `col`, `text`, `out1`, `out2` and `dq` arguments of `desplot()` and `ggdesplot()` now accept expressions evaluated in the data (e.g. `col = as.factor(rep)`), quoted strings, and variables holding a column name, in addition to bare names. They also work when forwarded from a wrapper function with `{{ }}`. The `*.string` arguments continue to work as before. (Claude Opus)
 
-* Conditioning terms in the formula of `desplot()` and `ggdesplot()` may now be expressions, e.g. `yield ~ col*row | as.factor(year)*as.factor(loc)`. (Claude Opus)
-
 * `desplot()` now converts numeric conditioning variables to factors, so strip labels show the values (as in `ggdesplot()`) instead of the variable name with a lattice shingle bar; e.g. `desplot(dat, yield ~ col*row | year*loc)` converts `year` and `loc` to factors before plotting.
+
+* Conditioning terms in the formula of `desplot()` and `ggdesplot()` may now be expressions, e.g. `yield ~ col*row | paste(year, loc)`. (Claude Opus)
 
 * Fix bug with missing (x,y) cells.
 
