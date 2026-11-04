@@ -275,6 +275,11 @@ desplot <- function(data,
        ( length(at) !=  length(col.regions)+1 ) )
     stop("Length of 'at' must be 1 more than length of 'col.regions'\n")
   
+  # Allow expressions in conditioning terms, e.g. ~ x*y | as.factor(loc)
+  r <- resolve_cond(form, data)
+  form <- r$form
+  data <- r$data
+
   # Resolve num/col/text/out1/out2/dq to column names in 'data'. Each may be
   # a bare name, a string, or an expression (e.g. as.factor(trt)); computed
   # columns are added to 'data'. We MUST do this here so that if we switch
@@ -310,7 +315,7 @@ desplot <- function(data,
                      flip=flip, main=main, xlab=xlab, ylab=ylab,
                      shorten=shorten, show.key=show.key,
                      key.cex=key.cex, cex=cex, strip.cex=strip.cex,
-                     subset=subset, ...)
+                     aspect=aspect, ...)
     return(out)
   }
   
@@ -347,6 +352,12 @@ desplot <- function(data,
   x.string <- ff$xy[1]
   y.string <- ff$xy[3]
   panel.string <- ff$cond[1]
+
+  # Numeric conditioning variables would become lattice shingles, whose strips
+  # show the variable name instead of the value. Use factors, like ggdesplot.
+  for (cv in ff$cond) {
+    if (is.numeric(data[[cv]])) data[[cv]] <- factor(data[[cv]])
+  }
 
   # Determine what fills the cells: nothing, character/factor, or numeric
   if(is.null(fill.string)) fill.type="none"
@@ -728,6 +739,7 @@ desplot <- function(data,
               col.regions=col.regions,
               colorkey = if(fill.type=="num") TRUE else FALSE,
               as.table=TRUE,
+              aspect=if(is.null(aspect)) "fill" else aspect,
               at=at,
               legend=if(show.key) list(left=list(fun=foo)) else list(),
               main=main,
@@ -1047,3 +1059,35 @@ resolve_col <- function(quo, data, arg) {
   data[[nm]] <- val
   list(data = data, name = nm)
 }
+
+# Evaluate non-symbol conditioning terms of a formula, e.g. the
+# 'as.factor(loc)' in 'y ~ x*y | as.factor(loc)'. Each such term is stored
+# as a new column of 'data' named after the expression, and the formula is
+# rewritten to refer to that column. Returns list(form, data).
+resolve_cond <- function(form, data) {
+  rhs <- form[[length(form)]]
+  if (!(is.call(rhs) && identical(rhs[[1]], as.name("|"))))
+    return(list(form = form, data = data))
+  env <- environment(form)
+  if (is.null(env)) env <- parent.frame()
+  fix <- function(e) {
+    if (is.call(e) && (identical(e[[1]], as.name("+")) ||
+                       identical(e[[1]], as.name("*")))) {
+      e[[2]] <- fix(e[[2]])
+      e[[3]] <- fix(e[[3]])
+      return(e)
+    }
+    if (is.name(e)) return(e)
+    nm <- paste(deparse(e), collapse = "")
+    val <- eval(e, data, env)
+    if (length(val) != nrow(data))
+      stop("Conditioning term '", nm, "' must have length nrow(data) = ",
+           nrow(data), ".")
+    data[[nm]] <<- val
+    as.name(nm)
+  }
+  rhs[[3]] <- fix(rhs[[3]])
+  form[[length(form)]] <- rhs
+  list(form = form, data = data)
+}
+

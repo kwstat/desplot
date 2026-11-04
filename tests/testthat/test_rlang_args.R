@@ -79,3 +79,27 @@ test_that("desplot(gg = TRUE) forwards expressions to ggdesplot", {
   expect_s3_class(desplot(dat, yield ~ x * y, col = as.factor(blk), gg = TRUE),
                   "ggplot")
 })
+
+test_that("conditioning terms in the formula may be expressions", {
+  d <- rbind(transform(dat, loc = 1), transform(dat, loc = 2))
+  expect_silent(desplot(d, yield ~ x * y | as.factor(loc)))
+  expect_silent(desplot(d, ~ x * y | as.factor(loc), col = trt))
+  expect_silent(desplot(d, yield ~ x * y | blk + as.factor(loc)))
+  p <- ggdesplot(d, yield ~ x * y | as.factor(loc))
+  expect_s3_class(p, "ggplot")
+  expect_true("as.factor(loc)" %in% names(p$data))
+  expect_s3_class(desplot(d, yield ~ x * y | as.factor(loc), gg = TRUE),
+                  "ggplot")
+  r <- desplot:::resolve_cond(yield ~ x * y | as.factor(loc), d)
+  expect_equal(deparse(r$form), "yield ~ x * y | `as.factor(loc)`")
+  expect_error(desplot:::resolve_cond(yield ~ x * y | rep(1, 2), d),
+               "must have length")
+})
+
+test_that("subset and aspect are forwarded correctly", {
+  p <- desplot(dat, yield ~ x * y, subset = blk == 1, gg = TRUE)
+  expect_s3_class(p, "ggplot")
+  expect_equal(nrow(p$data), 3)
+  expect_equal(desplot(dat, yield ~ x * y, aspect = 2)$aspect.ratio, 2)
+  expect_equal(desplot(dat, yield ~ x * y, aspect = 2, gg = TRUE)$coordinates$ratio, 2)
+})

@@ -292,17 +292,17 @@ if(FALSE){
 
 }
 
-# Test for issue #9. First panel has only 1 row.
-dat1row <- data.frame(
-  var = letters[1:9],
-  block = as.factor(c(1, 1, 1, 2, 2, 2,2,2,2)),
-  row = c(rep(1L,6),2,2,2),
-  col = c(1:6,4,5,6)
-)
-desplot(data = dat1row,
-        form = var ~ col + row | block,
-        ticks=TRUE)
-
+test_that("Issue #9. First panel has only 1 row.", {
+  dat1row <- data.frame(
+    var = letters[1:9],
+    block = as.factor(c(1, 1, 1, 2, 2, 2,2,2,2)),
+    row = c(rep(1L,6),2,2,2),
+    col = c(1:6,4,5,6)
+  )
+  expect_silent(
+    desplot(dat1row, var ~ col + row | block)
+  )
+})
 
 # ----------------------------------------------------------------------------
 # ----------------------------------------------------------------------------
@@ -356,11 +356,21 @@ test_that("ggdesplot", {
   })
 })
 
-dat1row <- data.frame(
-  var = letters[1:9],
-  block = c(1, 1, 1, 2, 2, 2,2,2,2),
-  row = c(rep(1L,6),2,2,2),
-  col = c(1:6,4,5,6)
-)
-desplot(dat1row,
-        var ~ col + row | as.factor(block))
+
+test_that("Example with two conditioning variables", {
+  d2 <- expand.grid(state=c("S1","S2"), loc=c("L1","L2","L3"), col=1:2, row=1:2)
+  set.seed(123)
+  d2$y <- rnorm(nrow(d2))
+  expect_silent({
+    desplot(d2, y~col*row|state*loc)
+    desplot(d2, y~col*row|paste(state,loc)) # works because of resolve_cond
+  })
+})
+
+test_that("integer conditioning variables are converted to factor levels", {
+  d3 <- expand.grid(state=1:2, loc=1:3, col=1:2, row=1:2)
+  set.seed(123)
+  d3$y <- rnorm(nrow(d3))
+  p <- desplot(d3, y~col*row|state*loc)
+  expect_equal(unname(unlist(dimnames(p))), c("1", "2", "1", "2", "3"))
+})

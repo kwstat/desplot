@@ -103,6 +103,11 @@ ggdesplot <- function(data,
        ( length(at) !=  length(col.regions)+1 ) )
     stop("Length of 'at' must be 1 more than length of 'col.regions'\n")
   
+  # Allow expressions in conditioning terms, e.g. ~ x*y | as.factor(loc)
+  r <- resolve_cond(form, data)
+  form <- r$form
+  data <- r$data
+
   # Resolve num/col/text/out1/out2/dq to column names in 'data'. Each may be
   # a bare name, a string, or an expression (e.g. as.factor(trt)); computed
   # columns are added to 'data'. See resolve_col() in desplot.R.
